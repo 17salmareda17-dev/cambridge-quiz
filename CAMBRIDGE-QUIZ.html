@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cambridge College Quiz</title>
+<style>
+    body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 0; }
+    header { background-color: #002147; color: white; text-align: center; padding: 1rem; }
+    .container { width: 80%; margin: 2rem auto; background-color: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    h2 { text-align: center; color: #333; }
+    .question { margin-bottom: 1.5rem; }
+    label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+    input[type="radio"], input[type="checkbox"] { margin-right: 10px; }
+    .btn { display: block; width: 100%; padding: 1rem; background-color: #28a745; color: white; border: none; border-radius: 4px; font-size: 1.2rem; cursor: pointer; margin-top: 1rem; }
+    .btn:hover { background-color: #218838; }
+    .result { margin-top: 2rem; padding: 1.5rem; background-color: #e9ecef; border-radius: 8px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Cambridge College Quiz</h1>
+</header>
+
+<div class="container">
+    <h2>Which Cambridge College Fits You?</h2>
+    <form id="quizForm">
+
+        <!-- Question 1 -->
+        <div class="question">
+            <label>1. What kind of architecture do you like?</label>
+            <input type="radio" name="architecture" value="Old and elaborate" required> Old and elaborate architecture<br>
+            <input type="radio" name="architecture" value="Sleek and modern"> Sleek and modern architecture
+        </div>
+
+        <!-- Question 2 -->
+        <div class="question">
+            <label>2. Do you want guaranteed college accommodation for all years of your degree?</label>
+            <input type="radio" name="accommodation" value="Yes" required> Yes<br>
+            <input type="radio" name="accommodation" value="No"> I don't mind
+        </div>
+
+        <!-- Question 3 -->
+        <div class="question">
+            <label>3. Is it important for you to be in a central college?</label>
+            <input type="radio" name="central" value="Yes" required> Yes<br>
+            <input type="radio" name="central" value="No"> No
+        </div>
+
+        <!-- Question 4 -->
+        <div class="question">
+            <label>4. Which is more important to you?</label>
+            <input type="radio" name="catering" value="Good kitchen facilities" required> Good kitchen facilities<br>
+            <input type="radio" name="catering" value="Good catered hall food"> Good catered hall food
+        </div>
+
+        <!-- Question 5 -->
+        <div class="question">
+            <label>5. What kind of ~vibe~ are you looking for? (Select up to 4)</label>
+            <input type="checkbox" name="vibe" value="Academically competitive and ambitious"> Academically competitive and ambitious<br>
+            <input type="checkbox" name="vibe" value="Laid back and easy going"> Laid back and easy going<br>
+            <input type="checkbox" name="vibe" value="Liberal-leaning"> Liberal-leaning<br>
+            <input type="checkbox" name="vibe" value="Conservative leaning"> Conservative leaning<br>
+            <input type="checkbox" name="vibe" value="Sporty"> Sporty<br>
+            <input type="checkbox" name="vibe" value="Down to earth and unpretentious"> Down to earth and unpretentious<br>
+            <input type="checkbox" name="vibe" value="Alternative and quirky"> Alternative and quirky<br>
+            <input type="checkbox" name="vibe" value="Theatrical and artsy"> Theatrical and artsy<br>
+            <input type="checkbox" name="vibe" value="Politically engaged"> Politically engaged<br>
+            <input type="checkbox" name="vibe" value="Large and lively"> Large and lively<br>
+            <input type="checkbox" name="vibe" value="Small and close knit"> Small and close knit<br>
+            <input type="checkbox" name="vibe" value="Traditional and classically Cambridge"> Traditional and classically Cambridge
+        </div>
+
+        <button type="submit" class="btn">Submit</button>
+    </form>
+
+    <div id="result" class="result" style="display: none;">
+        <h3>Your Top Cambridge College Matches:</h3>
+        <ol id="collegeList"></ol>
+    </div>
+</div>
+
+<script>
+// Limit checkboxes to 4 selections
+const vibeCheckboxes = document.querySelectorAll('input[name="vibe"]');
+vibeCheckboxes.forEach(cb => {
+    cb.addEventListener('change', () => {
+        const checked = document.querySelectorAll('input[name="vibe"]:checked');
+        if(checked.length >= 4){
+            vibeCheckboxes.forEach(box => { if(!box.checked) box.disabled = true; });
+        } else {
+            vibeCheckboxes.forEach(box => box.disabled = false);
+        }
+    });
+});
+
+const colleges = [
+    {name:"Christ's College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Churchill College", traits:["Sleek and modern","Yes","No","Good catered hall food","Academically competitive and ambitious","Large and lively"]},
+    {name:"Clare College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Corpus Christi College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Small and close knit","Traditional and classically Cambridge"]},
+    {name:"Downing College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Emmanuel College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Fitzwilliam College", traits:["Sleek and modern","Yes","No","Good catered hall food","Academically competitive and ambitious","Large and lively","Alternative and quirky"]},
+    {name:"Gonville & Caius College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Homerton College", traits:["Sleek and modern","Yes","No","Good catered hall food","Academically competitive and ambitious","Large and lively","Alternative and quirky"]},
+    {name:"Jesus College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"King's College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Lucy Cavendish College", traits:["Sleek and modern","Yes","No","Good catered hall food","Academically competitive and ambitious","Large and lively","Alternative and quirky"]},
+    {name:"Magdalene College", traits:["Old and elaborate","Yes","No","Good catered hall food","Academically competitive and ambitious","Small and close knit","Traditional and classically Cambridge"]},
+    {name:"Murray Edwards College", traits:["Sleek and modern","Yes","No","Good catered hall food","Academically competitive and ambitious","Large and lively","Alternative and quirky"]},
+    {name:"Newnham College", traits:["Old and elaborate","Yes","No","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Pembroke College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Peterhouse", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Small and close knit","Traditional and classically Cambridge"]},
+    {name:"Queens' College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Robinson College", traits:["Sleek and modern","Yes","No","Good catered hall food","Academically competitive and ambitious","Large and lively","Alternative and quirky"]},
+    {name:"Selwyn College", traits:["Old and elaborate","Yes","No","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Sidney Sussex College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"St Catharine's College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"St John's College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Trinity College", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]},
+    {name:"Trinity Hall", traits:["Old and elaborate","Yes","Yes","Good catered hall food","Academically competitive and ambitious","Large and lively","Traditional and classically Cambridge"]}
+];
+
+document.getElementById("quizForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const form = e.target;
+    let selectedVibes = Array.from(form.vibe)
+        .filter(c => c.checked)
+        .map(c => c.value);
+    
+    const userTraits = [
+        form.architecture.value,
+        form.accommodation.value,
+        form.central.value,
+        form.catering.value,
+        ...selectedVibes
+    ];
+
+    // Scoring
+    const scores = colleges.map(college => {
+        let score = college.traits.filter(trait => userTraits.includes(trait)).length;
+        return {name: college.name, score};
+    });
+
+    scores.sort((a,b) => b.score - a.score);
+    const top3 = scores.slice(0,3);
+
+    const list = document.getElementById("collegeList");
+    list.innerHTML = "";
+    top3.forEach(c => {
+        const li = document.createElement("li");
+        li.textContent = `${c.name} (Match score: ${c.score})`;
+        list.appendChild(li);
+    });
+
+    document.getElementById("result").style.display = "block";
+});
+</script>
+
+</body>
+</html>
